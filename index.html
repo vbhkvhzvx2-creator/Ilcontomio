@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Il mio conto</title>
+
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Conto">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/2845/2845874.png">
+
+<style>
+:root {
+--primary-gradient: linear-gradient(135deg, #0047FF 0%, #002DAC 100%);
+--accent-color: #5AC8FA;
+--bg-color: #F8F9FB;
+--card-bg: #FFFFFF;
+--text-main: #1C1C1E;
+--text-secondary: #8E8E93;
+--success: #34C759;
+--danger: #FF3B30;
+}
+
+body {
+font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+background-color: var(--bg-color);
+margin: 0;
+padding: env(safe-area-inset-top) 16px 100px 16px;
+color: var(--text-main);
+-webkit-font-smoothing: antialiased;
+}
+
+header { padding: 30px 0 10px 0; }
+h1 { font-size: 34px; font-weight: 800; margin: 0; letter-spacing: -1px; }
+
+/* Card Bilancio Stile Banca */
+.main-balance-card {
+background: var(--primary-gradient);
+color: white;
+padding: 25px;
+border-radius: 28px;
+box-shadow: 0 15px 35px rgba(0, 71, 255, 0.2);
+margin-bottom: 30px;
+position: relative;
+overflow: hidden;
+}
+
+.main-balance-card::after {
+content: "";
+position: absolute;
+top: -50px; right: -50px;
+width: 150px; height: 150px;
+background: rgba(255,255,255,0.1);
+border-radius: 50%;
+}
+
+.balance-label { font-size: 15px; opacity: 0.8; font-weight: 500; }
+.balance-value { font-size: 42px; font-weight: 700; margin: 8px 0; letter-spacing: -1px; }
+
+/* Section Titles */
+.section-header {
+display: flex;
+justify-content: space-between;
+align-items: center;
+margin-bottom: 15px;
+padding: 0 4px;
+}
+.section-header h3 { font-size: 20px; font-weight: 700; margin: 0; }
+
+/* Form Card */
+.action-card {
+background: var(--card-bg);
+border-radius: 22px;
+padding: 20px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+margin-bottom: 25px;
+}
+
+input, select {
+width: 100%;
+background: #F2F2F7;
+border: none;
+border-radius: 14px;
+padding: 14px;
+margin-bottom: 12px;
+font-size: 16px;
+font-weight: 500;
+box-sizing: border-box;
+color: var(--text-main);
+}
+
+button.btn-primary {
+background: var(--primary-gradient);
+color: white;
+border: none;
+border-radius: 16px;
+padding: 16px;
+font-size: 17px;
+font-weight: 700;
+width: 100%;
+transition: transform 0.1s;
+}
+
+button.btn-primary:active { transform: scale(0.97); }
+
+/* Lista Movimenti Stile iOS */
+.transaction-list {
+background: var(--card-bg);
+border-radius: 22px;
+padding: 8px 16px;
+box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+.transaction-item {
+display: flex;
+justify-content: space-between;
+align-items: center;
+padding: 16px 0;
+border-bottom: 0.5px solid #F2F2F7;
+}
+
+.transaction-item:last-child { border-bottom: none; }
+
+.icon-circle {
+width: 44px; height: 44px;
+border-radius: 50%;
+display: flex;
+align-items: center;
+justify-content: center;
+margin-right: 15px;
+font-size: 18px;
+}
+
+.income-bg { background: #E8F9EE; color: var(--success); }
+.expense-bg { background: #FFEBEB; color: var(--danger); }
+
+.details { flex-grow: 1; }
+.details .title { font-weight: 600; font-size: 17px; display: block; }
+.details .sub { font-size: 13px; color: var(--text-secondary); }
+
+.amount { font-weight: 700; font-size: 17px; text-align: right; }
+
+.delete-btn {
+border: none; background: none; color: #D1D1D6;
+padding-left: 10px; font-size: 18px;
+}
+
+.reminder-card {
+background: #FFFBD6;
+border-radius: 18px;
+padding: 15px;
+margin-bottom: 25px;
+display: flex;
+align-items: center;
+gap: 12px;
+border: 1px solid #F5E5A4;
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>Il mio conto</h1>
+</header>
+
+<div class="main-balance-card">
+<div class="balance-label">Patrimonio Totale</div>
+<div class="balance-value" id="totalBalance">0,00 €</div>
+<div style="font-size: 13px; opacity: 0.8; margin-top: 10px;" id="currentDate"></div>
+</div>
+
+<div class="section-header">
+<h3>Nuova Operazione</h3>
+</div>
+<div class="action-card">
+<input type="text" id="desc" placeholder="Descrizione (es. Stipendio, Spesa)">
+<input type="number" id="amount" placeholder="Importo €" inputmode="decimal">
+<input type="date" id="dueDate">
+<select id="type">
+<option value="expense">Uscita</option>
+<option value="income">Entrata</option>
+</select>
+<button class="btn-primary" onclick="addEntry()">Conferma Operazione</button>
+</div>
+
+<div id="reminderSection"></div>
+
+<div class="section-header">
+<h3>Movimenti Recenti</h3>
+</div>
+<div class="transaction-list" id="historyList">
+</div>
+
+<script>
+let data = JSON.parse(localStorage.getItem('il_mio_conto_db')) || [];
+
+// Imposta data odierna nel header
+document.getElementById('currentDate').innerText = new Date().toLocaleDateString('it-IT', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+
+function addEntry() {
+const desc = document.getElementById('desc').value;
+const amount = parseFloat(document.getElementById('amount').value);
+const type = document.getElementById('type').value;
+const dueDate = document.getElementById('dueDate').value;
+
+if(!desc || isNaN(amount)) return;
+
+data.push({ id: Date.now(), desc, amount, type, dueDate });
+save();
+
+// Reset campi
+document.getElementById('desc').value = '';
+document.getElementById('amount').value = '';
+document.getElementById('dueDate').value = '';
+}
+
+function deleteEntry(id) {
+data = data.filter(item => item.id !== id);
+save();
+}
+
+function save() {
+localStorage.setItem('il_mio_conto_db', JSON.stringify(data));
+refreshUI();
+}
+
+function refreshUI() {
+const historyList = document.getElementById('historyList');
+const reminderSection = document.getElementById('reminderSection');
+const balanceEl = document.getElementById('totalBalance');
+
+historyList.innerHTML = '';
+reminderSection.innerHTML = '';
+let total = 0;
+
+data.slice().reverse().forEach(item => {
+if(item.type === 'income') total += item.amount; else total -= item.amount;
+
+const isIncome = item.type === 'income';
+
+const div = document.createElement('div');
+div.className = 'transaction-item';
+div.innerHTML = `
+<div class="icon-circle ${isIncome ? 'income-bg' : 'expense-bg'}">
+${isIncome ? '↓' : '↑'}
+</div>
+<div class="details">
+<span class="title">${item.desc}</span>
+<span class="sub">${item.dueDate ? 'Scadenza ' + item.dueDate : 'Pagamento effettuato'}</span>
+</div>
+<div class="amount" style="color:${isIncome ? 'var(--success)' : 'var(--text-main)'}">
+${isIncome ? '+' : '-'}${item.amount.toLocaleString('it-IT', {minimumFractionDigits: 2})}€
+</div>
+<button class="delete-btn" onclick="deleteEntry(${item.id})">✕</button>
+`;
+historyList.appendChild(div);
+
+if(item.dueDate && new Date(item.dueDate) >= new Date().setHours(0,0,0,0)) {
+const rDiv = document.createElement('div');
+rDiv.className = 'reminder-card';
+rDiv.innerHTML = `<span>🗓️</span> <div><strong>In scadenza:</strong> ${item.desc} (${item.dueDate})</div>`;
+reminderSection.appendChild(rDiv);
+}
+});
+
+balanceEl.innerText = total.toLocaleString('it-IT', {minimumFractionDigits: 2}) + " €";
+}
+
+refreshUI();
+</script>
+</body>
+</html>
